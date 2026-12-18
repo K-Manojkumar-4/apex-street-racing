@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>APEX STREET RACING</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07080c;color:#fff;font-family:'Segoe UI',Arial,sans-serif;overflow:hidden;user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%}
+.scr{overflow:auto;position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(90deg,#07080cf2 0%,#07080c99 60%,#07080c33);animation:in .4s}
+.scr.on{display:flex}@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.logo{font:italic 900 clamp(34px,6vw,84px)/1 Impact,'Arial Black',sans-serif;margin:0;letter-spacing:2px}.logo b{background:linear-gradient(90deg,#ff2a1a,#ff8a00);-webkit-background-clip:text;color:transparent}
+h2{font:italic 900 38px Impact,sans-serif;margin:0;color:#ff5a1a}
+button,select,input{font:700 15px 'Segoe UI',sans-serif;color:#fff;background:#16181f;border:1px solid #3a3d48;padding:11px 22px;border-radius:4px}
+button{cursor:pointer;min-width:230px;text-transform:uppercase;letter-spacing:2px;transition:.15s}
+button:hover,.card:hover{background:linear-gradient(90deg,#ff2a1a,#ff8a00);border-color:#ff8a00;transform:translateX(6px)}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:900px}.card{background:#14161d;border:1px solid #333;padding:12px 16px;width:200px;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:.15s}
+.card.sel{border-color:#ff8a00;box-shadow:0 0 16px #ff5a1a88}.card small{color:#9aa}.card span{color:#ff8a00;font-weight:700}
+#hud{position:fixed;inset:0;pointer-events:none;display:none}#hud.on{display:block}
+#spd{position:absolute;right:30px;bottom:26px;text-align:right;font:italic 900 78px Impact,sans-serif;text-shadow:0 0 18px #000}#spd small{font-size:20px;color:#ff8a00}
+#gear{font:700 22px sans-serif;color:#ff8a00}.bar{width:260px;height:9px;background:#222;margin-top:6px;margin-left:auto}.bar i{display:block;height:100%;width:0;background:#ff5a1a}#nit i{background:#27c8ff}
+#tl{position:absolute;left:24px;top:20px;font:700 20px sans-serif;text-shadow:0 0 8px #000;line-height:1.5}#mm{position:absolute;left:24px;bottom:24px;border:3px solid #ff5a1a;border-radius:50%;width:180px;height:180px;background:#10131a}
+#big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:italic 900 130px Impact,sans-serif;color:#ff8a00;text-shadow:0 0 30px #000}
+#toast{position:absolute;top:90px;width:100%;text-align:center;font:italic 900 34px Impact,sans-serif;color:#ff4a2a;text-shadow:0 0 12px #000}
+table{border-collapse:collapse;min-width:420px}td,th{padding:6px 14px;border-bottom:1px solid #333;text-align:left}label{display:flex;gap:10px;align-items:center;justify-content:space-between;width:340px}
+#ltxt{color:#aaa}#lb{width:340px;height:10px;background:#222}#lb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff2a1a,#ff8a00)}
+#wmap{background:#07080cf5}#wcv{width:min(78vh,90vw);height:min(78vh,90vw);border:2px solid #ff5a1a;cursor:crosshair}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(200,0,0,.7));opacity:0;z-index:2}#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50}
+#failed{background:radial-gradient(circle at 50% 65%,#3a0500d0,#050000f0 72%)}#failed h1{font:italic 900 clamp(46px,9vw,118px)/1 Impact,sans-serif;color:#ff2a1a;letter-spacing:6px;margin:0;text-shadow:0 0 40px #f00,0 0 90px #800;animation:shk .6s}
+#failed h3{font:italic 900 clamp(22px,3.6vw,44px) Impact,sans-serif;color:#ff8a00;margin:0;letter-spacing:8px}#f_name{font:700 20px sans-serif;color:#fff;margin-top:14px;letter-spacing:3px}#f_reason{color:#ff7a5a;font-size:18px}#f_stats{color:#aaa;margin-bottom:12px}
+@keyframes shk{0%,100%{transform:translate(0)}15%{transform:translate(-9px,5px)}30%{transform:translate(8px,-6px)}45%{transform:translate(-6px,-4px)}60%{transform:translate(5px,6px)}80%{transform:translate(-3px,2px)}}
+#brief ul{text-align:left;margin:0}#brief div{max-width:520px;text-align:center}#mcomplete h2{font-size:56px;color:#4f4}.card.locked{opacity:.45;filter:grayscale(.8)}#err{background:#120000f5}#err h2{color:#f44}</style></head><body>
+<canvas id="c"></canvas><div id="vig"></div><div id="flash"></div><div id="fps" style="position:fixed;right:10px;top:8px;font:700 13px monospace;color:#8f8;z-index:9"></div>
+<div id="hud"><div id="tl"></div><canvas id="mm" width="180" height="180"></canvas><div id="spd"><span id="kmh">0</span><small> KM/H</small><div id="gear"></div><div class="bar"><i id="rpm"></i></div><div class="bar" id="nit"><i></i></div></div><div id="toast"></div><div id="dmg" style="position:absolute;bottom:20px;left:50%;transform:translateX(-50%);text-align:center;font:700 15px sans-serif;letter-spacing:2px;text-shadow:0 0 6px #000"><div id="cond"></div><div class="bar" style="margin:6px auto;width:220px"><i id="hpbar" style="width:100%"></i></div></div><div id="big"></div></div>
+<div id="loading" class="scr on"><h1 class="logo">APEX <b>STREET RACING</b></h1><div id="ltxt">Starting…</div><button id="lretry" style="display:none" onclick="location.reload()">Reload</button><div id="lb"><i id="lbi"></i></div></div>
+<div id="menu" class="scr"><h1 class="logo">APEX <b>STREET RACING</b></h1><div style="color:#ff8a00;letter-spacing:6px">NEON BAY</div>
+<input id="pname" maxlength="16" value="Racer" style="text-align:center">
+<button data-act="free">Free Roam</button><button data-act="missions">Story Missions</button><button data-go="race">Race Events</button><button data-act="garage">Garage</button><button data-act="board">Leaderboard</button><button data-act="settings">Settings</button>
+<small style="color:#888">W/S throttle·brake A/D steer Space handbrake Shift nitro C camera R reset Esc pause</small></div>
+<div id="race" class="scr"><h2>Race Events</h2><div class="row">
+<div class="card" data-mode="circuit"><b>Circuit Race</b><small>2 laps, downtown loop, 3 rivals</small></div>
+<div class="card" data-mode="sprint"><b>Sprint Race</b><small>Coast to corner, point-to-point</small></div>
+<div class="card" data-mode="trial"><b>Time Trial</b><small>Solo, beat the clock</small></div>
+<div class="card" data-mode="drag"><b>Drag Race</b><small>480 m straight, 1 rival, countdown</small></div>
+<div class="card" data-mode="drift"><b>Skill Challenge</b><small>60 s drift + near-miss score</small></div>
+<div class="card" data-mode="police"><b>Police Chase</b><small>Escape the pursuit</small></div></div>
+<label>Difficulty <select id="diff"><option>easy</option><option selected>normal</option><option>hard</option></select></label><button data-go="menu">Back</button></div>
+<div id="garage" class="scr"><h2>Garage</h2><div>Credits: <b id="credits"></b></div><div class="row" id="gcars"></div>
+<div class="row"><label>Paint <input type="color" id="paint" style="padding:2px;width:70px"></label><label>Rims <select id="rim"><option value="#c9ccd4">Silver</option><option value="#111111">Black</option><option value="#ffb400">Gold</option><option value="#ff2a1a">Red</option></select></label></div>
+<div class="row" id="ups"></div><button data-go="menu">Back</button></div>
+<div id="board" class="scr"><h2>Leaderboard</h2><select id="bmode"><option value="circuit">Circuit</option><option value="sprint">Sprint</option><option value="trial">Time Trial</option><option value="drag">Drag</option><option value="drift">Skill (points)</option><option value="police">Police (survival s)</option></select><table id="btab"></table><button data-go="menu">Back</button></div>
+<div id="settings" class="scr"><h2>Settings</h2>
+<label>Master <input type="range" id="s_master" min="0" max="1" step=".05"></label><label>Music <input type="range" id="s_music" min="0" max="1" step=".05"></label><label>Effects <input type="range" id="s_sfx" min="0" max="1" step=".05"></label>
+<label>Mute <input type="checkbox" id="s_mute"></label><label>Time <select id="s_time"><option value="preset">Weather preset</option><option value="auto">Auto cycle</option><option value="day">Noon</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
+<label>Preset <select id="s_preset"><option>low</option><option>medium</option><option>high</option><option>ultra</option><option>custom</option></select></label>
+<label>Render scale <input type="range" id="s_scale" min=".5" max="1.5" step=".05"></label><label>Traffic <input type="range" id="s_traffic" min="0" max="28" step="1"></label>
+<label>Weather <select id="s_weather"><option value="clear">Clear Noon</option><option value="morning">Sunny Morning</option><option value="sunset">Golden Sunset</option><option value="cloudy">Cloudy Afternoon</option><option value="lightrain">Light Rain</option><option value="heavy">Heavy Rain</option><option value="thunder">Thunderstorm</option><option value="fog">Foggy Morning</option><option value="night">Night</option><option value="stormnight">Stormy Night</option><option value="tropical">Tropical</option><option value="mountain">Mountain</option><option value="random">Random (per event)</option></select></label><label>Environment <input type="range" id="s_env" min="0" max="1" step=".05"></label>
+<label>FPS counter <input type="checkbox" id="s_fps"></label><label>Shadows <input type="checkbox" id="s_shadows"></label><label>Difficulty <select id="s_diff"><option>easy</option><option selected>normal</option><option>hard</option></select></label><label>Vehicle damage <select id="s_damage"><option value="missions">Missions only</option><option value="always">Everywhere</option></select></label><label>Destruction <select id="s_destruct"><option value="standard">Standard</option><option value="reduced">Reduced damage</option></select></label><button id="sback">Back</button></div>
+<div id="pause" class="scr"><h2>Paused</h2><button data-act="resume">Resume</button><button data-act="map">World Map</button><button data-act="missions">Missions</button><button data-act="settings">Settings</button><button data-act="restart">Restart Event</button><button data-act="quit">Quit to Menu</button></div>
+<div id="results" class="scr"><h2 id="rtitle"></h2><div id="rbody" style="text-align:center;line-height:1.7"></div><button data-act="restart">Retry</button><button data-act="board">Leaderboard</button><button data-act="quit">Main Menu</button></div>
+<div id="wmap" class="scr"><h2>Neon Bay — click map = waypoint · click gold M = mission</h2><canvas id="wcv" width="720" height="720"></canvas><button data-act="resume">Close</button></div>
+<div id="missions" class="scr"><h2>Story Missions</h2><div class="row" id="mlist"></div><button data-act="mlistback">Back</button></div>
+<div id="brief" class="scr"><h2 id="b_name"></h2><div id="b_desc"></div><ul id="b_obj"></ul><div id="b_meta" style="color:#ffb060;line-height:1.7"></div><button id="b_start" data-act="mstart">Start Mission</button><button data-act="mback">Back</button></div>
+<div id="failed" class="scr"><h1>MISSION FAILED</h1><h3 id="f_t2"></h3><div id="f_name"></div><div id="f_reason"></div><div id="f_stats"></div><button data-act="mrestart">Restart Mission</button><button data-act="mmap">Return to World Map</button><button data-act="quit">Main Menu</button></div>
+<div id="mcomplete" class="scr"><h2>MISSION COMPLETE</h2><div id="c_name" style="font:700 22px sans-serif"></div><div id="c_body" style="text-align:center;line-height:1.8"></div><button id="c_retry" data-act="mretry" style="display:none">Retry saving progress</button><button id="c_next" data-act="mnext">Next Mission</button><button data-act="mrestart">Replay Mission</button><button data-act="mmap">World Map</button><button data-act="quit">Main Menu</button></div>
+<div id="err" class="scr"><h2>SOMETHING WENT WRONG</h2><div id="err_msg" style="max-width:640px;text-align:center;color:#faa"></div><button data-act="errmenu">Return to Main Menu</button><button data-act="errreload">Reload Game</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="game.js"></script></body></html>

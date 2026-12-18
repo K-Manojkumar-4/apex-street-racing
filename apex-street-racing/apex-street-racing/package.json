@@ -1,0 +1,3 @@
+{ "name": "apex-street-racing", "version": "0.6.0", "private": true,
+  "description": "Python/Flask backend + Three.js (r128, cdnjs) browser game",
+  "scripts": { "start": "python backend/app.py", "check": "node --check frontend/game.js", "test:logic": "node tests/logic_harness.js", "test": "python -m pytest backend/tests -q" } }
